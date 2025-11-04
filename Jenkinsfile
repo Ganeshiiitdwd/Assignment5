@@ -3,7 +3,7 @@ pipeline {
   agent any
 
   environment {
-    DOCKERHUB_REPO = "yourdockerhubusername/multi-container-app"
+    DOCKERHUB_REPO = "gbdev5/assignment5"
     IMAGE_TAG = "${env.BUILD_ID}"
     REGISTRY = "docker.io"
   }
@@ -34,7 +34,7 @@ pipeline {
           until curl -s http://localhost:5001/ >/dev/null 2>&1 || [ $COUNTER -ge 20 ]; do
             echo waiting...
             sleep 1
-            COUNTER=$((COUNTER+1))
+            COUNTER=\$((COUNTER+1))
           done
           curl -s http://localhost:5001/ || (docker logs ci_test_app && exit 1)
           docker rm -f ci_test_app
