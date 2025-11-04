@@ -23,19 +23,21 @@ pipeline {
         stage('Run tests (smoke)') {
             steps {
                 echo 'Running tests...'
-                // Add test commands if needed, e.g.
-                // sh "docker run --rm ${DOCKER_IMAGE} pytest"
+                // Add any test scripts if needed
             }
         }
 
         stage('Push to Docker Hub') {
-            when {
-                expression { currentBuild.currentResult == 'SUCCESS' }
-            }
             steps {
                 script {
-                    withDockerRegistry([credentialsId: 'dockerhub-creds', url: 'https://index.docker.io/v1/']) {
-                        sh "docker push ${DOCKER_IMAGE}"
+                    withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                      usernameVariable: 'DOCKERHUB_USER',
+                                                      passwordVariable: 'DOCKERHUB_PW')]) {
+                        sh """
+                            echo $DOCKERHUB_PW | docker login -u $DOCKERHUB_USER --password-stdin
+                            docker push ${DOCKER_IMAGE}
+                            docker logout
+                        """
                     }
                 }
             }
